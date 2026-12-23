@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useState } from "react";
 import { eventImageVariants } from "@/lib/event-image-variants";
+import { localizeLegacyEventImage } from "@/lib/legacy-image-origin";
 
 type ImageVariant = { src: string; width: number };
 const cardSizes = "(max-width: 599px) 100vw, (max-width: 1023px) 50vw, 33vw";
 
-export function EventThumbnail({ src, alt, variants, fit = "cover", sizes = cardSizes }: { src: string; alt: string; variants?: readonly ImageVariant[]; fit?: "cover" | "contain"; sizes?: string }) {
+export function EventThumbnail({ src: storedSrc, alt, variants, fit = "cover", sizes = cardSizes }: { src: string; alt: string; variants?: readonly ImageVariant[]; fit?: "cover" | "contain"; sizes?: string }) {
+  const src = localizeLegacyEventImage(storedSrc);
   const [failed, setFailed] = useState(false);
   const responsiveVariants = variants ?? eventImageVariants(src);
   return failed
