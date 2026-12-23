@@ -4,12 +4,12 @@ A social development events platform for discovering community activities, creat
 
 ## Links and release status
 
-- Official live website: https://noblenest-web.onrender.com
+- Official live website: https://noblenest-client.vercel.app
 - Client repository: https://github.com/rezaulhasan1369/noblenest-client
 - Server repository: https://github.com/rezaulhasan1369/noblenest-server
-- Backend API: https://noblenest-api.onrender.com
+- Backend API: https://noblenest-server.vercel.app
 
-The frontend and API are separate Render Free Node web services in Singapore, using the existing MongoDB Atlas database and restricted network access. The earlier Vercel frontend is retained as a rollback fallback, not the official submission website. Free services can sleep when idle, so first requests may take longer.
+The frontend and API are separate Vercel projects (region `sin1`) using the existing MongoDB Atlas database. The earlier Render Free services are kept only as a rollback fallback until their retirement is approved. Atlas network access is open (`0.0.0.0/0`, owner-approved) because Vercel Hobby has no fixed egress addresses, so database access relies on credentials and least-privilege users.
 
 Production deployment, guest sessions/JWKS and public pages have passed verification. The owner reports production browser authentication acceptance at 9/9 PASS, including email/password, Google OAuth, protected-page refresh and logout. The existing local backend result is 78/78 PASS. Complete live event-management acceptance remains a separate check with approved QA data; these authentication results do not establish it.
 
@@ -79,7 +79,7 @@ Local tests use isolated data and do not establish live event persistence. Befor
 
 Use the approved hosting project/environment and obtain owner review before publication. A healthy liveness endpoint alone does not establish database or authenticated feature readiness.
 
-## Vercel deployment (migration candidate; Render retained for rollback)
+## Vercel deployment (production; Render kept only as a rollback until retirement is approved)
 
 - Web: https://noblenest-client.vercel.app (Vercel project `noblenest-client`, GitHub `main`, Node 24.x). API: https://noblenest-server.vercel.app.
 - Authentication is unchanged: Better Auth cookie sessions are first-party on the web origin; the browser sends a short-lived (5 minute) JWT as a Bearer token cross-origin to the API, which verifies it against `<web origin>/api/auth/jwks`. Because no cookie crosses origins no same-origin proxy is required (unlike an API that relies on cross-site cookies).
