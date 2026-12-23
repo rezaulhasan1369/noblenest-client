@@ -1,0 +1,7 @@
+{ "productionAlias": "https://noblenest-client.vercel.app", "checks": [
+  { "name": "home renders", "path": "/", "status": [200] },
+  { "name": "events page renders", "path": "/events", "status": [200] },
+  { "name": "auth session endpoint reaches the database", "path": "/api/auth/get-session", "status": [200], "notContains": "AUTH_UNAVAILABLE" },
+  { "name": "JWKS publishes a public key", "path": "/api/auth/jwks", "status": [200], "contains": "\"keys\"" },
+  { "name": "protected page redirects anonymous visitors", "path": "/manage-events", "status": [302, 303, 307, 308] }
+] }

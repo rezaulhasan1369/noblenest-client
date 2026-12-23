@@ -87,3 +87,25 @@ Use the approved hosting project/environment and obtain owner review before publ
 - Google OAuth: authorised redirect URI `https://noblenest-client.vercel.app/api/auth/callback/google` and authorised JavaScript origin `https://noblenest-client.vercel.app`. Keep the existing Render URIs while Render remains the rollback.
 - Deploy the API first, confirm `GET /api/health/db` is `ok`, then deploy this project.
 - Rollback: promote the previous Vercel deployment, or point `NEXT_PUBLIC_API_BASE_URL` / `AUTH_JWT_AUDIENCE` back at the Render API and redeploy.
+
+### Local development and known limitations
+
+- Local: `npm ci`, copy `.env.example` to `.env.local`. Authentication uses a MongoDB **replica set** (Better Auth adapter transactions). Plain-http origins are accepted only when `NODE_ENV` is not production, so use `npm run dev` locally and HTTPS on Vercel.
+- `NEXT_PUBLIC_API_BASE_URL` is inlined at build time: changing it requires a redeploy.
+- Registration requires an HTTPS profile photo URL (existing product rule).
+- Google sign-in needs `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and the redirect URI `https://noblenest-client.vercel.app/api/auth/callback/google` in Google Cloud Console; the Render callback is kept until Render is retired.
+- This project is linked to GitHub `main` for automatic deployments: merging to `main` deploys to production, so merge only after the backend has been verified.
+
+### Staged release procedure (no production outage)
+
+Never run a bare `vercel deploy --prod` against a working service: a broken build or a missing environment variable would replace the live version immediately (this is what caused a ~4 minute `/api/health` outage during the first migration). Use `scripts/vercel-release.mjs` instead; it stages a candidate **without** moving the production alias, verifies it, and promotes only after it passes.
+
+```
+export VERCEL_ORG_ID=<team id> VERCEL_PROJECT_ID=<noblenest-client project id> RELEASE_CHECKS=scripts/vercel-release.checks.json
+node scripts/vercel-release.mjs stage      # clean tree required; deploys --prod --skip-domain; records the rollback deployment id
+node scripts/vercel-release.mjs verify     # checks home, events, the database-backed session endpoint, the JWKS and the protected-route redirect
+node scripts/vercel-release.mjs promote    # refuses unless verify passed; re-checks the live alias afterwards
+node scripts/vercel-release.mjs rollback   # promotes the recorded previous deployment
+```
+
+Candidate URLs are behind Vercel Deployment Protection. `verify` can call them only when the owner supplies a bypass secret in `VERCEL_AUTOMATION_BYPASS_SECRET` (create it deliberately in the Vercel dashboard and revoke it afterwards); without it, check `vercel inspect <candidate>` for READY and rely on the post-promotion alias checks plus `rollback`. Frontend promotion must follow a verified backend promotion. Deploy order is always backend first, then frontend.
