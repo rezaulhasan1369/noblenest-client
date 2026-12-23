@@ -9,7 +9,7 @@ A social development events platform for discovering community activities, creat
 - Server repository: https://github.com/rezaulhasan1369/noblenest-server
 - Backend API: https://noblenest-server.vercel.app
 
-The frontend and API are separate Vercel projects (region `sin1`) using the existing MongoDB Atlas database. The earlier Render Free services are kept only as a rollback fallback until their retirement is approved. Atlas network access is open (`0.0.0.0/0`, owner-approved) because Vercel Hobby has no fixed egress addresses, so database access relies on credentials and least-privilege users.
+The frontend and API are separate Vercel projects (region `sin1`) using the existing MongoDB Atlas database. Vercel is the official hosting platform; the earlier Render services were permanently deleted on 2026-12-23. Atlas network access is open (`0.0.0.0/0`, owner-approved) because Vercel Hobby has no fixed egress addresses, so database access relies on credentials and least-privilege users.
 
 Production deployment, guest sessions/JWKS and public pages have passed verification. The owner reports production browser authentication acceptance at 9/9 PASS, including email/password, Google OAuth, protected-page refresh and logout. The existing local backend result is 78/78 PASS. Complete live event-management acceptance remains a separate check with approved QA data; these authentication results do not establish it.
 
@@ -22,7 +22,7 @@ Production deployment, guest sessions/JWKS and public pages have passed verifica
 - Session-aware navigation, profile photo, accessible display-name tooltip and logout.
 - Profile viewing and name/photo updates; email remains read-only.
 - Light/dark theme, responsive layouts and accessible static loading skeletons.
-- Google OAuth using the existing Google client and official Render callback.
+- Google OAuth using the existing Google client; the callback is `https://noblenest-client.vercel.app/api/auth/callback/google`.
 - Community Gallery with 18 approved illustrations and 18 standalone showcase pages, separate from scheduled MongoDB events.
 - Newsletter design preview. Newsletter delivery and event search/filter are not implemented.
 
@@ -61,7 +61,7 @@ The API additionally needs `PORT`, `NODE_ENV`, `CLIENT_ORIGIN`, `AUTH_JWT_ISSUER
 
 Checks: npm run typecheck, npm run lint, npm run build. Production locally: npm run build then npm start. Run builds/browser checks sequentially. Workspace frontend tests live under ../docs; see the D5 completion report for commands and evidence boundaries.
 
-Production mode intentionally rejects local HTTP auth origins. Render builds with `npm ci --include=dev && npm run build` and starts with `npm run start -- --hostname 0.0.0.0 --port $PORT`. The deployed build also checks the approved source revision. Documentation HEADs and deployed revisions are recorded separately; a documentation push alone does not establish a new deployment.
+Production mode intentionally rejects local HTTP auth origins. Vercel builds with `npm ci` and `npm run build`; locally use `npm run dev`, or `npm run build` then `npm run start`. Documentation HEADs and deployed revisions are recorded separately; a documentation push alone does not establish a new deployment.
 
 ## Authentication and security
 
@@ -69,7 +69,7 @@ Better Auth owns registration, cookies, sessions and logout. Protected Next page
 
 Profile changes allow only name/photo, with session-owned updates and refreshed navigation. Existing accounts without a photo can still log in; required photo validation applies to new email/password registrations and profile updates. No email verification or password-reset flow was added.
 
-Email/password and Google OAuth production flows have passed owner-supervised acceptance. The Google callback is the official Render origin followed by `/api/auth/callback/google`. GitHub OAuth is not implemented. Future auth configuration changes require targeted verification.
+Email/password and Google OAuth production flows have passed owner-supervised acceptance. The Google callback is `https://noblenest-client.vercel.app/api/auth/callback/google`. GitHub OAuth is not implemented. Future auth configuration changes require targeted verification.
 
 ## Database and deployment prerequisites
 
@@ -79,21 +79,21 @@ Local tests use isolated data and do not establish live event persistence. Befor
 
 Use the approved hosting project/environment and obtain owner review before publication. A healthy liveness endpoint alone does not establish database or authenticated feature readiness.
 
-## Vercel deployment (production; Render kept only as a rollback until retirement is approved)
+## Vercel deployment (production)
 
 - Web: https://noblenest-client.vercel.app (Vercel project `noblenest-client`, GitHub `main`, Node 24.x). API: https://noblenest-server.vercel.app.
 - Authentication is unchanged: Better Auth cookie sessions are first-party on the web origin; the browser sends a short-lived (5 minute) JWT as a Bearer token cross-origin to the API, which verifies it against `<web origin>/api/auth/jwks`. Because no cookie crosses origins no same-origin proxy is required (unlike an API that relies on cross-site cookies).
 - Environment variable names: `MONGODB_URI`, `MONGODB_DB_NAME` (`noblenest`), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the web origin), `AUTH_JWT_AUDIENCE` (the API origin, must equal the API's `AUTH_JWT_AUDIENCE`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_PUBLIC_API_BASE_URL` (the API origin; inlined at build, so changing it needs a redeploy).
-- Google OAuth: authorised redirect URI `https://noblenest-client.vercel.app/api/auth/callback/google` and authorised JavaScript origin `https://noblenest-client.vercel.app`. Keep the existing Render URIs while Render remains the rollback.
+- Google OAuth: authorised redirect URI `https://noblenest-client.vercel.app/api/auth/callback/google` and authorised JavaScript origin `https://noblenest-client.vercel.app`. The former Render URIs are obsolete and should be removed from the Google client.
 - Deploy the API first, confirm `GET /api/health/db` is `ok`, then deploy this project.
-- Rollback: promote the previous Vercel deployment, or point `NEXT_PUBLIC_API_BASE_URL` / `AUTH_JWT_AUDIENCE` back at the Render API and redeploy.
+- Rollback: promote the previous Vercel deployment (there is no Render fallback: the Render services were permanently deleted on 2026-12-23).
 
 ### Local development and known limitations
 
 - Local: `npm ci`, copy `.env.example` to `.env.local`. Authentication uses a MongoDB **replica set** (Better Auth adapter transactions). Plain-http origins are accepted only when `NODE_ENV` is not production, so use `npm run dev` locally and HTTPS on Vercel.
 - `NEXT_PUBLIC_API_BASE_URL` is inlined at build time: changing it requires a redeploy.
 - Registration requires an HTTPS profile photo URL (existing product rule).
-- Google sign-in needs `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and the redirect URI `https://noblenest-client.vercel.app/api/auth/callback/google` in Google Cloud Console; the Render callback is kept until Render is retired.
+- Google sign-in needs `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and the redirect URI `https://noblenest-client.vercel.app/api/auth/callback/google` in Google Cloud Console; the former Render callback is obsolete.
 - This project is linked to GitHub `main` for automatic deployments: merging to `main` deploys to production, so merge only after the backend has been verified.
 
 ### Staged release procedure (no production outage)
