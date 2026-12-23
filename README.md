@@ -78,3 +78,12 @@ Joining requires a usable full unique participant index on {eventId:1,userId:1} 
 Local tests use isolated data and do not establish live event persistence. Before submission, complete approved production CRUD/isolation and joining/duplicate checks. Event deletion currently does not cascade participation deletion; joined listings hide missing-event references. Orphan-free cleanup is not established. The homepage implements a six-event limit, but needs six valid future records to demonstrate that count live. Durable event API abuse protection remains a follow-up; no rate-limit infrastructure was provisioned.
 
 Use the approved hosting project/environment and obtain owner review before publication. A healthy liveness endpoint alone does not establish database or authenticated feature readiness.
+
+## Vercel deployment (migration candidate; Render retained for rollback)
+
+- Web: https://noblenest-client.vercel.app (Vercel project `noblenest-client`, GitHub `main`, Node 24.x). API: https://noblenest-server.vercel.app.
+- Authentication is unchanged: Better Auth cookie sessions are first-party on the web origin; the browser sends a short-lived (5 minute) JWT as a Bearer token cross-origin to the API, which verifies it against `<web origin>/api/auth/jwks`. Because no cookie crosses origins no same-origin proxy is required (unlike an API that relies on cross-site cookies).
+- Environment variable names: `MONGODB_URI`, `MONGODB_DB_NAME` (`noblenest`), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the web origin), `AUTH_JWT_AUDIENCE` (the API origin, must equal the API's `AUTH_JWT_AUDIENCE`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_PUBLIC_API_BASE_URL` (the API origin; inlined at build, so changing it needs a redeploy).
+- Google OAuth: authorised redirect URI `https://noblenest-client.vercel.app/api/auth/callback/google` and authorised JavaScript origin `https://noblenest-client.vercel.app`. Keep the existing Render URIs while Render remains the rollback.
+- Deploy the API first, confirm `GET /api/health/db` is `ok`, then deploy this project.
+- Rollback: promote the previous Vercel deployment, or point `NEXT_PUBLIC_API_BASE_URL` / `AUTH_JWT_AUDIENCE` back at the Render API and redeploy.
